@@ -14,18 +14,33 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
+          path: head
 
-      - name: Compare version with main
+      - name: Checkout base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: 17
+          distribution: 'zulu'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Compare version with base
         run: |
-          get_version() {
-            sed -n 's/^version[[:space:]]*=[[:space:]]*//p' | tr -d '[:space:]\r'
+          read_version() {
+            (cd "$1" && ./gradlew -q properties --console=plain | sed -n 's/^version: //p')
           }
-          HEAD_VERSION=$(get_version < gradle.properties)
-          BASE_VERSION=$(git show origin/main:gradle.properties | get_version)
-          echo "main: '$BASE_VERSION'  PR: '$HEAD_VERSION'"
+          HEAD_VERSION=$(read_version head)
+          BASE_VERSION=$(read_version base)
+          echo "base: '$BASE_VERSION'  PR: '$HEAD_VERSION'"
           if [ -z "$HEAD_VERSION" ] || [ -z "$BASE_VERSION" ]; then
-            echo "::error::Could not read version from gradle.properties"
+            echo "::error::Could not read version (base='$BASE_VERSION', PR='$HEAD_VERSION')"
             exit 1
           fi
           if [ "$HEAD_VERSION" = "$BASE_VERSION" ]; then
