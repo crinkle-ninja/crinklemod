@@ -81,18 +81,24 @@ jobs:
       - name: Rename Jar
         run: mv artifacts/output.jar "artifacts/crinklemod-${MC_VERSION}-${{ needs.build.outputs.version }}.jar"
 
-      - name: Create Release
+      - name: Create Prerelease
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ env.MC_VERSION }}-${{ needs.build.outputs.version }}
+          TAG: 1.20.1-${{ needs.build.outputs.tag }}
           JAR: crinklemod-1.20.1-${{ needs.build.outputs.version }}.jar
         run: |
-          mv artifacts/output.jar "artifacts/$JAR"
-          ls -l artifacts/
+          echo "Downloaded files:"
+          find artifacts -type f
+          SRC=$(find artifacts -type f -name '*.jar' | head -n 1)
+          if [ -z "$SRC" ]; then
+            echo "::error::No jar found in artifacts/"
+            exit 1
+          fi
+          [ "$SRC" = "artifacts/$JAR" ] || mv "$SRC" "artifacts/$JAR"
           gh release create "$TAG" "artifacts/$JAR" \
             --repo "${{ github.repository }}" \
-            --target "${{ needs.build.outputs.sha }}" \
-            --title "Release $TAG" \
+            --target "${{ github.sha }}" \
+            --title "Prerelease $TAG" \
             --generate-notes \
             --latest
 
