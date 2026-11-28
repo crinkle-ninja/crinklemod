@@ -82,14 +82,15 @@ jobs:
         run: mv artifacts/output.jar "artifacts/crinklemod-${MC_VERSION}-${{ needs.build.outputs.version }}.jar"
 
       - name: Create Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ env.MC_VERSION }}-${{ needs.build.outputs.version }}
-          name: Release ${{ env.MC_VERSION }}-${{ needs.build.outputs.version }}
-          target_commitish: ${{ needs.build.outputs.sha }}
-          draft: false
-          prerelease: false
-          make_latest: true
-          generate_release_notes: true
-          fail_on_unmatched_files: true
-          files: artifacts/crinklemod-${{ env.MC_VERSION }}-${{ needs.build.outputs.version }}.jar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ env.MC_VERSION }}-${{ needs.build.outputs.version }}
+        run: |
+          gh release create "$TAG" \
+            "artifacts/crinklemod-${TAG}.jar" \
+            --repo "${{ github.repository }}" \
+            --target "${{ needs.build.outputs.sha }}" \
+            --title "Release $TAG" \
+            --generate-notes \
+            --latest
+
