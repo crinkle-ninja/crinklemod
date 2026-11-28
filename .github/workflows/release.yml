@@ -85,9 +85,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ env.MC_VERSION }}-${{ needs.build.outputs.version }}
+          JAR: crinklemod-1.20.1-${{ needs.build.outputs.version }}.jar
         run: |
-          gh release create "$TAG" \
-            "artifacts/crinklemod-${TAG}.jar" \
+          mv artifacts/output.jar "artifacts/$JAR"
+          ls -l artifacts/
+          gh release create "$TAG" "artifacts/$JAR" \
             --repo "${{ github.repository }}" \
             --target "${{ needs.build.outputs.sha }}" \
             --title "Release $TAG" \
