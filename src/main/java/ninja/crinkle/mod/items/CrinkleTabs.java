@@ -8,9 +8,9 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import ninja.crinkle.mod.CrinkleMod;
-import ninja.crinkle.mod.items.custom.UndergarmentArmorItem;
 import ninja.crinkle.mod.undergarment.Design;
 import ninja.crinkle.mod.undergarment.DesignRegistry;
+import ninja.crinkle.mod.undergarment.Undergarment;
 
 import java.util.Collection;
 
@@ -30,7 +30,7 @@ public class CrinkleTabs {
                         } else {
                             for (Design design : designs) {
                                 ItemStack stack = new ItemStack(CrinkleItems.DIAPER.get());
-                                UndergarmentArmorItem.setDesignId(stack, design.id());
+                                Undergarment.of(stack).setDesign(design);
                                 o.accept(stack);
                             }
                         }

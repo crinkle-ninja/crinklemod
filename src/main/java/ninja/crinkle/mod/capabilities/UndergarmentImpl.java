@@ -1,46 +1,54 @@
 package ninja.crinkle.mod.capabilities;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import ninja.crinkle.mod.config.UndergarmentConfig;
-import ninja.crinkle.mod.items.custom.UndergarmentArmorItem;
+import ninja.crinkle.mod.capabilities.versioning.UndergarmentVersion;
 import ninja.crinkle.mod.undergarment.Design;
 import ninja.crinkle.mod.undergarment.DesignRegistry;
-import ninja.crinkle.mod.undergarment.Undergarment;
 import ninja.crinkle.mod.util.MathUtil;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 import java.util.Optional;
 
 public class UndergarmentImpl implements IUndergarment {
-    private static final String NBT_KEY_LIQUIDS = "liquids";
-    private static final String NBT_KEY_MAX_LIQUIDS = "maxLiquids";
-    private static final String NBT_KEY_MAX_SOLIDS = "maxSolids";
-    private static final String NBT_KEY_SOLIDS = "solids";
-    private static final String NBT_KEY_DESIGN = "design";
+    private static final Logger LOGGER = LogUtils.getLogger();
     private int liquids;
     private int maxLiquids;
     private int maxSolids;
+    private boolean readOnly;
+    private @Nullable CompoundTag originalTag;
     private int solids;
-    private Design design;
+    private @Nullable UndergarmentVersion version;
+    private ResourceLocation designId;
+    private final ItemStack stack;
 
     public UndergarmentImpl(ItemStack stack) {
-        Optional.ofNullable(UndergarmentArmorItem.getDesign(stack)).ifPresent(this::setDesign);
-        getDesign().ifPresentOrElse(d -> {
-            setMaxLiquids(Optional.of(d.maxLiquids()).orElse(UndergarmentConfig.getDefaultMaxLiquids()));
-            setMaxSolids(Optional.of(d.maxSolids()).orElse(UndergarmentConfig.getDefaultMaxSolids()));
-        }, () -> {
-            setMaxSolids(UndergarmentConfig.getDefaultMaxSolids());
-            setMaxLiquids(UndergarmentConfig.getDefaultMaxLiquids());
-        });
+        this.stack = stack;
+        setDesign(DesignRegistry.PLAIN);
+        setVersion(UndergarmentVersion.getLatest());
+        setMaxLiquids(getDesign().maxLiquids());
+        setMaxSolids(getDesign().maxSolids());
     }
 
-    public Optional<Design> getDesign() {
-        return Optional.ofNullable(design);
+    public void setVersion(@Nullable UndergarmentVersion version) {
+        this.version = version;
     }
 
-    public void setDesign(Design design) {
-        this.design = design;
+    public ResourceLocation getDesignId() {
+        return designId;
+    }
+
+    public Design getDesign() {
+        return DesignRegistry.getDesign(getDesignId()).orElse(DesignRegistry.PLAIN);
+    }
+
+    public void setDesign(@NotNull Design design) {
+        this.designId = design.id();
     }
 
     @Override
@@ -61,6 +69,7 @@ public class UndergarmentImpl implements IUndergarment {
     @Override
     public void setMaxLiquids(int value) {
         maxLiquids = MathUtil.clamp(value, 0, Integer.MAX_VALUE);
+        setLiquids(getLiquids());
     }
 
     @Override
@@ -71,6 +80,7 @@ public class UndergarmentImpl implements IUndergarment {
     @Override
     public void setMaxSolids(int value) {
         maxSolids = MathUtil.clamp(value, 0, Integer.MAX_VALUE);
+        setSolids(getSolids());
     }
 
     @Override
@@ -83,39 +93,68 @@ public class UndergarmentImpl implements IUndergarment {
         solids = MathUtil.clamp(value, 0, maxSolids);
     }
 
-    public void save(ItemStack itemStack) {
-        CompoundTag nbt = Optional.ofNullable(itemStack.getTag()).stream().reduce((t, acc) -> {
-            if (t.contains(Undergarment.NBT_KEY))
-                return t;
-            return itemStack.getOrCreateTag();
-        }).orElse(itemStack.getOrCreateTag());
-        nbt.put(Undergarment.NBT_KEY, serializeNBT());
-        itemStack.setTag(nbt);
+    @Override public boolean isReadOnly() {
+        return this.readOnly;
+    }
+
+    @Override public void setReadOnly(boolean readOnly) {
+        this.readOnly = readOnly;
     }
 
     @Override
     public CompoundTag serializeNBT() {
+        if (isReadOnly() && originalTag != null)
+            return this.originalTag.copy();
+
         CompoundTag nbt = new CompoundTag();
+        UndergarmentVersion v = version();
+        if (v != null) {
+            v.updateVersion(nbt);
+        }
         nbt.putInt(NBT_KEY_LIQUIDS, liquids);
         nbt.putInt(NBT_KEY_SOLIDS, solids);
         nbt.putInt(NBT_KEY_MAX_LIQUIDS, maxLiquids);
         nbt.putInt(NBT_KEY_MAX_SOLIDS, maxSolids);
-        getDesign().ifPresent(d -> nbt.putString(NBT_KEY_DESIGN, d.id().toString()));
+        nbt.putString(NBT_KEY_DESIGN, getDesignId().toString());
         return nbt;
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        if (nbt.contains(NBT_KEY_MAX_LIQUIDS))
-            maxLiquids = nbt.getInt(NBT_KEY_MAX_LIQUIDS);
-        if (nbt.contains(NBT_KEY_MAX_SOLIDS))
-            maxSolids = nbt.getInt(NBT_KEY_MAX_SOLIDS);
-        if (nbt.contains(NBT_KEY_DESIGN)) {
-            ResourceLocation designId = ResourceLocation.parse(nbt.getString(NBT_KEY_DESIGN));
-            DesignRegistry.getDesign(designId).ifPresent(this::setDesign);
+        @NotNull Optional<UndergarmentVersion> version = UndergarmentVersion.fromNBT(nbt);
+        setReadOnly(version.isEmpty() && nbt.contains(UndergarmentVersion.TAG_VERSION));
+        if (isReadOnly()) {
+            LOGGER.warn("invalid version '{}' detected, setting read-only mode for {}",
+                    nbt.get(UndergarmentVersion.TAG_VERSION), stack().getDescriptionId());
+            setVersion(null);
+            this.originalTag = nbt.copy();
+            return;
         }
-        setLiquids(nbt.getInt(NBT_KEY_LIQUIDS));
-        setSolids(nbt.getInt(NBT_KEY_SOLIDS));
+        this.originalTag = null;
+        CompoundTag upgraded = UndergarmentVersion.performUpgrades(stack(), nbt);
+        setVersion(UndergarmentVersion.fromNBT(upgraded).orElse(UndergarmentVersion.V1));
+
+        if (upgraded.contains(NBT_KEY_DESIGN, Tag.TAG_STRING)) {
+            String id = upgraded.getString(NBT_KEY_DESIGN);
+            ResourceLocation location = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+            this.designId = location == null ? DesignRegistry.PLAIN_ID : location;
+        }
+
+        if (upgraded.contains(NBT_KEY_MAX_LIQUIDS, Tag.TAG_INT))
+            setMaxLiquids(upgraded.getInt(NBT_KEY_MAX_LIQUIDS));
+        else
+            setMaxLiquids(getDesign().maxLiquids());
+
+        if (upgraded.contains(NBT_KEY_MAX_SOLIDS, Tag.TAG_INT))
+            setMaxSolids(upgraded.getInt(NBT_KEY_MAX_SOLIDS));
+        else
+            setMaxSolids(getDesign().maxSolids());
+
+        if (upgraded.contains(NBT_KEY_LIQUIDS, Tag.TAG_INT))
+            setLiquids(upgraded.getInt(NBT_KEY_LIQUIDS));
+
+        if (upgraded.contains(NBT_KEY_SOLIDS, Tag.TAG_INT))
+            setSolids(upgraded.getInt(NBT_KEY_SOLIDS));
     }
 
     @Override
@@ -124,6 +163,7 @@ public class UndergarmentImpl implements IUndergarment {
         result = 31 * result + solids;
         result = 31 * result + maxLiquids;
         result = 31 * result + maxSolids;
+        result = 31 * result + designId.hashCode();
         return result;
     }
 
@@ -134,15 +174,24 @@ public class UndergarmentImpl implements IUndergarment {
 
         UndergarmentImpl that = (UndergarmentImpl) o;
 
+        if (!designId.equals(that.designId)) return false;
         if (liquids != that.liquids) return false;
         if (solids != that.solids) return false;
         if (maxLiquids != that.maxLiquids) return false;
         return maxSolids == that.maxSolids;
     }
 
+    public ItemStack stack() {
+        return stack;
+    }
+
     @Override
     public String toString() {
-        return String.format("UndergarmentImpl{liquids=%d, solids=%d, maxLiquids=%d, maxSolids=%d, design=%s}",
-                liquids, solids, maxLiquids, maxSolids, getDesign().toString());
+        return String.format("UndergarmentImpl{liquids=%d, solids=%d, maxLiquids=%d, maxSolids=%d, designId=%s}",
+                liquids, solids, maxLiquids, maxSolids, designId);
+    }
+
+    public @Nullable UndergarmentVersion version() {
+        return version;
     }
 }

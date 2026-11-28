@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +26,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.MissingMappingsEvent;
 import ninja.crinkle.mod.CrinkleMod;
+import ninja.crinkle.mod.capabilities.IUndergarment;
 import ninja.crinkle.mod.client.gui.overlays.CrinkleOverlay;
 import ninja.crinkle.mod.items.CrinkleItems;
 import ninja.crinkle.mod.metabolism.Metabolism;
@@ -49,6 +51,19 @@ public class CrinkleForgeBusEvents {
                 || ClientUtil.getMinecraft().isLocalServer())) {
             Metabolism.wetOf(p).syncClient();
             Metabolism.messOf(p).syncClient();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        Inventory inv = player.getInventory();
+        for (List<ItemStack> list : List.of(inv.items, inv.armor, inv.offhand)) {
+            for (ItemStack stack : list) {
+                if (Undergarment.hasUndergarmentData(stack)) {
+                    IUndergarment.load(stack);
+                }
+            }
         }
     }
 

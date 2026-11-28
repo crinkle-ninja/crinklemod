@@ -40,7 +40,7 @@ public class UndergarmentUpdateMessage {
         this.solids = undergarment.getSolids();
         this.maxLiquids = undergarment.getMaxLiquids();
         this.maxSolids = undergarment.getMaxSolids();
-        this.design = undergarment.getDesign().map(Design::id).orElse(null);
+        this.design = undergarment.getDesign().id();
     }
 
     UndergarmentUpdateMessage(@NotNull FriendlyByteBuf buffer) {

@@ -1,7 +1,6 @@
 package ninja.crinkle.mod.items.custom;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,7 +17,6 @@ import ninja.crinkle.mod.undergarment.DesignRegistry;
 import ninja.crinkle.mod.undergarment.Undergarment;
 import ninja.crinkle.mod.util.MathUtil;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -33,7 +31,6 @@ import java.util.function.Consumer;
 
 public class UndergarmentArmorItem extends ArmorItem implements GeoItem {
 
-    private static final String DESIGN_TAG = CrinkleMod.MODID + ".design";
     public static final ResourceLocation DEFAULT_TEXTURE = CrinkleMod.loc("armor/diaper_white");
     public static final DiaperArmorModel SHARED_MODEL = new DiaperArmorModel();
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -42,30 +39,14 @@ public class UndergarmentArmorItem extends ArmorItem implements GeoItem {
         super(pMaterial, ArmorItem.Type.LEGGINGS, pProperties.rarity(Rarity.EPIC).durability(1000));
     }
 
-    public static ResourceLocation getDesignId(@NotNull ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains(DESIGN_TAG)) {
-            return ResourceLocation.parse(tag.getString(DESIGN_TAG));
-        }
-        return DesignRegistry.PLAIN_ID;
-    }
-
-    public static void setDesignId(@NotNull ItemStack stack, @NotNull ResourceLocation designId) {
-        stack.getOrCreateTag().putString(DESIGN_TAG, designId.toString());
-    }
-
-    @Nullable
-    public static Design getDesign(@NotNull ItemStack stack) {
-        return DesignRegistry.getDesign(getDesignId(stack)).orElse(null);
+    public static @NotNull Design getDesign(@NotNull ItemStack stack) {
+        return Undergarment.of(stack).getDesign();
     }
 
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
         Design design = getDesign(stack);
-        if (design != null) {
-            return Component.translatable(design.displayName());
-        }
-        return super.getName(stack);
+        return Component.translatable(design.displayName());
     }
 
     public ResourceLocation getTexture() {

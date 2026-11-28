@@ -293,7 +293,7 @@ public class CrinkleModConfigScreen extends AbstractScreen implements TabActor {
                         .texture(design.itemTexture())
                         .tooltip(Collections.singletonList(Component.translatable(design.displayName())))
                         .minSize(iconSize, iconSize)
-                        .activePredicate(w -> design != Undergarment.of(player).getDesign().orElse(null))
+                        .activePredicate(w -> design != Undergarment.of(player).getDesign())
                         .onClick(w -> onDesignSelected(design, w))
                         .name("design_" + design.id().getPath())
                         .pushAndReturn();

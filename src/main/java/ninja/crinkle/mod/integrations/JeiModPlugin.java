@@ -2,7 +2,6 @@ package ninja.crinkle.mod.integrations;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.resources.ResourceLocation;
 import ninja.crinkle.mod.CrinkleMod;
@@ -20,8 +19,6 @@ public class JeiModPlugin implements IModPlugin {
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(
                 CrinkleItems.DIAPER.get(),
-                (stack, context) -> Undergarment.of(stack).getDesign()
-                        .map(d -> d.id().toString())
-                        .orElse(IIngredientSubtypeInterpreter.NONE));
+                (stack, context) -> Undergarment.of(stack).getDesign().id().toString());
     }
 }

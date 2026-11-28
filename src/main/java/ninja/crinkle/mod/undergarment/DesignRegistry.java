@@ -2,6 +2,7 @@ package ninja.crinkle.mod.undergarment;
 
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -16,6 +17,16 @@ import java.util.*;
 
 public class DesignRegistry {
     public static final ResourceLocation PLAIN_ID = CrinkleMod.loc("designs/diaper_white");
+    public static final Design PLAIN = new Design(
+            PLAIN_ID,
+            "Default Diaper",
+            CrinkleMod.loc("armor/diaper_white"),
+            CrinkleMod.loc("item/diaper_white"),
+            CrinkleMod.loc("diaper"),
+            5, 5,
+            List.of(),
+            NonNullList.create()
+    );
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final Map<ResourceLocation, Design> DESIGNS = new LinkedHashMap<>();
