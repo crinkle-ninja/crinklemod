@@ -1,5 +1,8 @@
+
 CrinkleMod: A fully-loaded experience.
 ==========
+<!--suppress CheckImageSize -->
+<img src="./src/main/resources/logo.jpg" alt="CrinkleMod" width="64" height="64">
 
 This is an ABDL mod for Minecraft. It adds diapers, metabolism, and more (soonâ„¢)!
 
@@ -18,14 +21,20 @@ This is an ABDL mod for Minecraft. It adds diapers, metabolism, and more (soonâ„
 3. Launch Minecraft.
 4. Enjoy!
 
+## Designs
+<img src="./screenshots/designs.png" alt="Other designs!" width="400" height="200">
+
 ## Tips and Tricks
+- Pressing F7 allows you to reposition most CrinkleMod UI elements. Try it on your HUD!
 - The configuration menu is currently available as a button on the pause screen.
-- There is a recipe for a Diaper!
+- There is a recipe for a Diaper! Check JEI or the recipe book. Hint: try getting paper!
 - Metabolism is disabled by default. You can enable it in the configuration menu.
 
-## Screenshots
 
-![ABU BunnyHopps](./screenshots/bhopps.png)
-![ABU Raccoon PeekABU](./screenshots/peekracc.png)
-![PretendAgain Try Agains: Jax](./screenshots/tryjax.png)
-![Other designs!](./screenshots/designs.png)
+## Screenshots
+<img src="./screenshots/bhopps.png" alt="ABU BunnyHopps" width="400" height="400">
+<img src="./screenshots/peekracc.png" alt="ABU Raccoon PeekABU" height="400">
+<img src="./screenshots/tryjax.png" alt="PretendAgain Try Agains: Jax" width="400" height="400">
+<img src="./screenshots/jei.png" alt="Other designs!" width="400">
+<img src="./screenshots/overlay.png" alt="Overlay HUD" width="400">
+<img src="./screenshots/config_messing.png" alt="Config Screen (WIP)" width="400">
