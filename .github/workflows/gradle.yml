@@ -3,18 +3,27 @@ on:
   push:
     branches-ignore:
       - main
+      - 'next/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gradle-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Set up JDK 17
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v6
         with:
           java-version: 17
-          distribution: 'adopt'
+          distribution: 'zulu'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: Build with Gradle
-        uses: gradle/gradle-build-action@v2
-        with:
-          arguments: build
+        run: ./gradlew build
