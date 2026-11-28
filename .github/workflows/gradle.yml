@@ -3,6 +3,10 @@ on:
   push:
     branches-ignore:
       - main
+      - 'next/**'
+
+permissions:
+  contents: read
 
 concurrency:
   group: gradle-${{ github.ref }}
@@ -19,7 +23,7 @@ jobs:
         with:
           java-version: 17
           distribution: 'zulu'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: Build with Gradle
-        uses: gradle/gradle-build-action@v3
-        with:
-          arguments: build
+        run: ./gradlew build

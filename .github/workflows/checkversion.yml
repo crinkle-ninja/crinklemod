@@ -1,23 +1,34 @@
 name: Version Check
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   version-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout PR head
+        uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - name: Compare versions
+
+      - name: Compare version with main
         run: |
-          get() { git show "$1:gradle.properties" | grep -E '^version\s*=' | cut -d= -f2 | tr -d ' '; }
-          BASE=$(get origin/${{ github.base_ref }})
-          HEAD=$(get HEAD)
-          echo "main: $BASE, PR: $HEAD"
-          if [ "$BASE" = "$HEAD" ]; then
-            echo "::error::Version in gradle.properties was not bumped"
+          get_version() {
+            sed -n 's/^version[[:space:]]*=[[:space:]]*//p' | tr -d '[:space:]\r'
+          }
+          HEAD_VERSION=$(get_version < gradle.properties)
+          BASE_VERSION=$(git show origin/main:gradle.properties | get_version)
+          echo "main: '$BASE_VERSION'  PR: '$HEAD_VERSION'"
+          if [ -z "$HEAD_VERSION" ] || [ -z "$BASE_VERSION" ]; then
+            echo "::error::Could not read version from gradle.properties"
+            exit 1
+          fi
+          if [ "$HEAD_VERSION" = "$BASE_VERSION" ]; then
+            echo "::error::Version is still $HEAD_VERSION. Bump it before merging."
             exit 1
           fi
