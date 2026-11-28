@@ -13,7 +13,7 @@ public class UndergarmentArmorRenderer extends GeoArmorRenderer<UndergarmentArmo
     }
 
     @Override public ResourceLocation getTextureLocation(UndergarmentArmorItem animatable) {
-        return Undergarment.of(getCurrentEntity()).texture();
+        return Undergarment.of(getCurrentStack()).texture();
     }
 
 

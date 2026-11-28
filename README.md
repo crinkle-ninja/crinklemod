@@ -22,7 +22,8 @@ This is an ABDL mod for Minecraft. It adds diapers, metabolism, and more (soonâ„
 4. Enjoy!
 
 ## Designs
-<img src="./screenshots/designs.png" alt="Other designs!" width="400" height="200">
+<img src="./screenshots/designs.png" alt="Other designs!" width="400" height="200"> <br/>>
+<img src="./screenshots/design_models.png" alt="Other designs!" width="600" height="600">
 
 ## Tips and Tricks
 - Pressing F7 allows you to reposition most CrinkleMod UI elements. Try it on your HUD!

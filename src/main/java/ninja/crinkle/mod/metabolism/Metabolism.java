@@ -179,14 +179,15 @@ public class Metabolism {
     private void handleDelay() {
         if (pangDuration() <= 0) {
             pangStop();
-            resetState();
+            pangStart(Pang.Minor, DEFAULT_PANG_DURATION);
         } else {
             pangTick();
         }
     }
 
     private void handleIntervalDecay() {
-        if (isDelayed() || tickCount() == 0 || tickCount() % Math.max(DEFAULT_PANG_DURATION, Math.ceil(currentInterval())) != 0) return;
+        if (isAccident() || isRelief() || isDelayed() || tickCount() == 0
+                || tickCount() % Math.max(DEFAULT_PANG_DURATION, Math.ceil(currentInterval())) != 0) return;
         double newInterval = currentInterval() * (1 - intervalDecay());
         if (newInterval <= MIN_INTERVAL) {
             triggerAccident();
@@ -197,7 +198,7 @@ public class Metabolism {
 
     private void handlePangNone() {
         if (tickCount() % Math.max(DEFAULT_PANG_DURATION, Math.ceil(currentInterval())) != 0) return;
-        Pang pang = intensity() >= currentControl() ? Pang.Major : Pang.Minor;
+        Pang pang = intensity() > currentControl() ? Pang.Major : Pang.Minor;
         pangStart(pang, DEFAULT_PANG_DURATION);
     }
 
