@@ -3,6 +3,11 @@ on:
   push:
     branches-ignore:
       - main
+
+concurrency:
+  group: gradle-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest

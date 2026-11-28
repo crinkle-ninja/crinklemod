@@ -1,0 +1,23 @@
+name: Version Check
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  version-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Compare versions
+        run: |
+          get() { git show "$1:gradle.properties" | grep -E '^version\s*=' | cut -d= -f2 | tr -d ' '; }
+          BASE=$(get origin/${{ github.base_ref }})
+          HEAD=$(get HEAD)
+          echo "main: $BASE, PR: $HEAD"
+          if [ "$BASE" = "$HEAD" ]; then
+            echo "::error::Version in gradle.properties was not bumped"
+            exit 1
+          fi
