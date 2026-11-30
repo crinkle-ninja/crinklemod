@@ -1,12 +1,8 @@
 {
-  "display_name": "Try Agains Devin",
-  "armor_texture": "crinklemod:armor/diaper_tryagainsdevin",
-  "item_texture": "crinklemod:item/diaper_tryagainsdevin",
+  "display_name": "Try Agains Caden",
+  "armor_texture": "crinklemod:armor/diaper_tryagainscaden",
+  "item_texture": "crinklemod:item/diaper_tryagainscaden",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/lime"},
-    {"tag":  "forge:dyes/cyan"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3

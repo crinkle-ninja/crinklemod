@@ -14,6 +14,7 @@ import ninja.crinkle.mod.client.gui.themes.loader.ThemeReloadListener;
 import ninja.crinkle.mod.client.renderers.DunnyRenderer;
 import ninja.crinkle.mod.client.textures.SpriteLoaderType;
 import ninja.crinkle.mod.client.textures.Textures;
+import ninja.crinkle.mod.undergarment.DesignRegistry;
 import org.slf4j.Logger;
 
 import java.util.Arrays;
@@ -31,9 +32,8 @@ public class CrinkleModBusClientEvents {
         if (!location.getNamespace().equals(CrinkleMod.MODID)) {
             return;
         }
-        event.getAtlas().getTextureLocations().forEach(l -> {
-            LOGGER.debug("{} -> {}", event.getAtlas().location(), l.toString());
-        });
+        event.getAtlas().getTextureLocations().forEach(l ->
+                LOGGER.debug("{} -> {}", event.getAtlas().location(), l.toString()));
         event.getAtlas().getTextureLocations().forEach(ThemeAtlas::register);
     }
 
@@ -43,6 +43,7 @@ public class CrinkleModBusClientEvents {
         event.registerReloadListener(new ThemeReloadListener());
         Arrays.stream(SpriteLoaderType.values())
                 .map(type -> Textures.getInstance().getSpriteLoader(type)).forEach(event::registerReloadListener);
+        event.registerReloadListener(new DesignRegistry());
 
     }
 

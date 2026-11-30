@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_peekaburaccoon",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/gray"},
+    {"tag":  "forge:dyes/gray"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

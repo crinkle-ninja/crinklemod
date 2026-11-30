@@ -1,12 +1,8 @@
 {
-  "display_name": "Bunnyhopps",
-  "armor_texture": "crinklemod:armor/diaper_bunnyhopps",
-  "item_texture": "crinklemod:item/diaper_bunnyhopps",
+  "display_name": "Diaper",
+  "armor_texture": "crinklemod:armor/diaper_white",
+  "item_texture": "crinklemod:item/diaper_white",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/pink"},
-    {"tag":  "forge:dyes/light_blue"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3
@@ -14,6 +10,7 @@
   "texture_overlays": {
     "wet": {
       "parts": [
+        "FRONT",
         "FRONT_BOTTOM",
         "BOTTOM"
       ]

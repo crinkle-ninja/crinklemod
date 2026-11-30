@@ -1,12 +1,8 @@
 {
-  "display_name": "Try Agains Tuffy",
-  "armor_texture": "crinklemod:armor/diaper_tryagainstuffy",
-  "item_texture": "crinklemod:item/diaper_tryagainstuffy",
+  "display_name": "Petals (Striped)",
+  "armor_texture": "crinklemod:armor/diaper_petalsstripe",
+  "item_texture": "crinklemod:item/diaper_petalsstripe",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/yellow"},
-    {"tag":  "forge:dyes/red"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3
@@ -14,11 +10,14 @@
   "texture_overlays": {
     "wet": {
       "parts": [
+        "FRONT",
         "FRONT_BOTTOM",
         "BOTTOM"
       ],
       "fade_colors": [
-        "#b7ebfe"
+        "#fff4ff", 
+        "#fdceff", 
+        "#fee3ff"
       ]
     },
     "mess": {
@@ -27,7 +26,8 @@
         "BACK_BOTTOM"
       ],
       "fade_colors": [
-        "#b7ebfe"
+        "#fdceff", 
+        "#fee3ff"
       ]
     }
   }

@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_bunnyhopps",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/pink"},
+    {"tag":  "forge:dyes/light_blue"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

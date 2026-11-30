@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_peekabuhusky",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/blue"},
+    {"tag":  "forge:dyes/blue"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

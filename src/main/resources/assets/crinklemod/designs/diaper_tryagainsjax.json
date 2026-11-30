@@ -1,12 +1,8 @@
 {
-  "display_name": "Little Pawz",
-  "armor_texture": "crinklemod:armor/diaper_littlepawz",
-  "item_texture": "crinklemod:item/diaper_littlepawz",
+  "display_name": "Try Agains Jax",
+  "armor_texture": "crinklemod:armor/diaper_tryagainsjax",
+  "item_texture": "crinklemod:item/diaper_tryagainsjax",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/orange"},
-    {"tag":  "forge:dyes/green"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3
@@ -14,13 +10,11 @@
   "texture_overlays": {
     "wet": {
       "parts": [
-        "FRONT",
         "FRONT_BOTTOM",
         "BOTTOM"
       ],
       "fade_colors": [
-        "#DFDFE0",
-        "#BDBDBD"
+        "#b7ebfe"
       ]
     },
     "mess": {
@@ -29,8 +23,7 @@
         "BACK_BOTTOM"
       ],
       "fade_colors": [
-        "#DFDFE0",
-        "#BDBDBD"
+        "#b7ebfe"
       ]
     }
   }

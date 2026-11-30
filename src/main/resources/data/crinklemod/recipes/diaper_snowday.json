@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_snowday",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/light_blue"},
+    {"tag":  "forge:dyes/white"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

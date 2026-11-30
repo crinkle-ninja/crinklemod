@@ -1,12 +1,8 @@
 {
-  "display_name": "Petals (Striped)",
-  "armor_texture": "crinklemod:armor/diaper_petalsstripe",
-  "item_texture": "crinklemod:item/diaper_petalsstripe",
+  "display_name": "Little Pawz",
+  "armor_texture": "crinklemod:armor/diaper_littlepawz",
+  "item_texture": "crinklemod:item/diaper_littlepawz",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/pink"},
-    {"tag":  "forge:dyes/pink"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3
@@ -19,9 +15,8 @@
         "BOTTOM"
       ],
       "fade_colors": [
-        "#fff4ff", 
-        "#fdceff", 
-        "#fee3ff"
+        "#DFDFE0",
+        "#BDBDBD"
       ]
     },
     "mess": {
@@ -30,8 +25,8 @@
         "BACK_BOTTOM"
       ],
       "fade_colors": [
-        "#fdceff", 
-        "#fee3ff"
+        "#DFDFE0",
+        "#BDBDBD"
       ]
     }
   }

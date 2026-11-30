@@ -1,12 +1,8 @@
 {
-  "display_name": "Peekabu Husky",
-  "armor_texture": "crinklemod:armor/diaper_peekabuhusky",
-  "item_texture": "crinklemod:item/diaper_peekabuhusky",
+  "display_name": "Peekabu Raccoon",
+  "armor_texture": "crinklemod:armor/diaper_peekaburaccoon",
+  "item_texture": "crinklemod:item/diaper_peekaburaccoon",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/blue"},
-    {"tag":  "forge:dyes/blue"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3

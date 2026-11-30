@@ -1,11 +1,8 @@
 {
-  "display_name": "Diaper",
-  "armor_texture": "crinklemod:armor/diaper_white",
-  "item_texture": "crinklemod:item/diaper_white",
+  "display_name": "Peekabu Giraffe",
+  "armor_texture": "crinklemod:armor/diaper_peekabugiraffe",
+  "item_texture": "crinklemod:item/diaper_peekabugiraffe",
   "base_item": "crinklemod:diaper",
-  "ingredients": [
-    {"tag":  "forge:dyes/white"}
-  ],
   "stats": {
     "max_liquids": 5,
     "max_solids": 3
@@ -13,7 +10,6 @@
   "texture_overlays": {
     "wet": {
       "parts": [
-        "FRONT",
         "FRONT_BOTTOM",
         "BOTTOM"
       ]
