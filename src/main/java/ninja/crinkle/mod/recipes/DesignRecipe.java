@@ -1,5 +1,6 @@
 package ninja.crinkle.mod.recipes;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
@@ -8,9 +9,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +17,6 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.RecipeMatcher;
 import net.minecraftforge.registries.ForgeRegistries;
-import ninja.crinkle.mod.CrinkleMod;
 import ninja.crinkle.mod.undergarment.Design;
 import ninja.crinkle.mod.undergarment.DesignRegistry;
 import ninja.crinkle.mod.undergarment.Undergarment;
@@ -29,17 +26,23 @@ import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class DesignRecipe implements CraftingRecipe {
     private final Item baseItem;
-    private final Design design;
+    private final ResourceLocation designId;
+    private final NonNullList<Ingredient> ingredients;
     private final ResourceLocation id;
 
-    public DesignRecipe(ResourceLocation id, Item baseItem, Design design) {
+    public DesignRecipe(ResourceLocation id, Item baseItem, ResourceLocation designId,
+                        NonNullList<Ingredient> ingredients) {
         this.id = id;
         this.baseItem = baseItem;
-        this.design = design;
+        this.designId = designId;
+        this.ingredients = ingredients;
+    }
+
+    public ResourceLocation designId() {
+        return designId;
     }
 
     @Override public @NotNull RecipeType<?> getType() {
@@ -91,9 +94,6 @@ public class DesignRecipe implements CraftingRecipe {
     }
 
     @Override public @NotNull NonNullList<Ingredient> getIngredients() {
-        NonNullList<Ingredient> ingredients = NonNullList.create();
-        ingredients.add(Ingredient.of(baseItem()));
-        ingredients.addAll(design().ingredients());
         return ingredients;
     }
 
@@ -106,43 +106,7 @@ public class DesignRecipe implements CraftingRecipe {
     }
 
     public Design design() {
-        return this.design;
-    }
-
-    public static class Generator {
-        private static final Logger LOGGER = LogUtils.getLogger();
-
-        public static void addRecipes(Map<ResourceLocation, JsonElement> map, ResourceManager resourceManager) {
-            Map<ResourceLocation, Resource> found =
-                    resourceManager.listResources("designs", id -> id.getPath().endsWith(".json"));
-
-            for (var entry : found.entrySet()) {
-                try (var reader = entry.getValue().openAsReader()) {
-                    JsonObject designJson = GsonHelper.parse(reader);
-                    Design design = Design.fromJson(entry.getKey(), designJson);
-                    if (!design.ingredients().isEmpty()) {
-                        map.put(design.id(), buildRecipeJson(design));
-                        LOGGER.info("Added recipe for {}", design.id());
-                    }
-                } catch (Exception e) {
-                    throw new JsonSyntaxException(e);
-                }
-            }
-        }
-
-        private static JsonElement buildRecipeJson(Design design) {
-            JsonObject output = new JsonObject();
-            ResourceLocation designSerializer = CrinkleRecipeSerializers.DESIGN_SERIALIZER.getId();
-            if (designSerializer == null) {
-                throw new IllegalStateException("design serializer not found!");
-            }
-            output.addProperty("type", designSerializer.toString());
-            output.addProperty("design", design.id().toString());
-            output.addProperty("base_item", design.itemId().toString());
-            output.addProperty("category", CraftingBookCategory.EQUIPMENT.getSerializedName());
-            output.addProperty("group", "%s_designs".formatted(CrinkleMod.MODID));
-            return output;
-        }
+        return DesignRegistry.getDesign(designId()).orElse(DesignRegistry.PLAIN);
     }
 
     public static class Serializer implements RecipeSerializer<DesignRecipe> {
@@ -156,34 +120,46 @@ public class DesignRecipe implements CraftingRecipe {
             if (baseItem == null || baseItem == Items.AIR) {
                 throw new JsonSyntaxException("unknown base item: " + itemId);
             }
-            Design design = DesignRegistry.getDesign(designId).orElseThrow(() -> new JsonSyntaxException("unknown " +
-                    "design id: " + designId));
-            return new DesignRecipe(pRecipeId, baseItem, design);
+            JsonArray ingredientsJson = pSerializedRecipe.getAsJsonArray("ingredients");
+            NonNullList<Ingredient> ingredients = NonNullList.create();
+            ingredients.add(Ingredient.of(baseItem));
+            for (JsonElement ingredientJson : ingredientsJson) {
+                Ingredient ingredient = Ingredient.fromJson(ingredientJson, false);
+                ingredients.add(ingredient);
+            }
+            return new DesignRecipe(pRecipeId, baseItem, designId, ingredients);
         }
 
         @Override public @Nullable DesignRecipe fromNetwork(@NotNull ResourceLocation pRecipeId,
                                                             FriendlyByteBuf pBuffer) {
+            ResourceLocation designId = pBuffer.readResourceLocation();
             ResourceLocation itemId = pBuffer.readResourceLocation();
             Item baseItem = ForgeRegistries.ITEMS.getValue(itemId);
             if (baseItem == null || baseItem == Items.AIR) {
                 LOGGER.warn("skipping recipe with invalid base item '{}' for: {}", itemId, pRecipeId);
                 return null;
             }
-            Design design = Design.fromNetwork(pBuffer);
-            if (design == null) {
-                LOGGER.warn("skipping recipe with invalid design for: {}", pRecipeId);
-                return null;
+            int ingredientCount = pBuffer.readVarInt();
+            NonNullList<Ingredient> ingredients = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
+            if (ingredientCount != 0) {
+                for (int i = 0; i < ingredientCount; i++) {
+                    ingredients.set(i, Ingredient.fromNetwork(pBuffer));
+                }
             }
-            return new DesignRecipe(pRecipeId, baseItem, design);
+            return new DesignRecipe(pRecipeId, baseItem, designId, ingredients);
         }
 
         @Override public void toNetwork(@NotNull FriendlyByteBuf pBuffer, DesignRecipe pRecipe) {
+            pBuffer.writeResourceLocation(pRecipe.designId());
             ResourceLocation baseItem = ForgeRegistries.ITEMS.getKey(pRecipe.baseItem());
             if (baseItem == null) {
                 throw new IllegalArgumentException("base item not found: " + pRecipe.baseItem().toString());
             }
             pBuffer.writeResourceLocation(baseItem);
-            Design.toNetwork(pBuffer, pRecipe.design());
+            pBuffer.writeVarInt(pRecipe.getIngredients().size());
+            for(Ingredient ingredient : pRecipe.getIngredients()) {
+                ingredient.toNetwork(pBuffer);
+            }
         }
     }
 }

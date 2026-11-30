@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_peekabugiraffe",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/yellow"},
+    {"tag":  "forge:dyes/yellow"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

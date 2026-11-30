@@ -5,14 +5,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -66,45 +64,6 @@ public record Design(
         return new Design(id, displayName, armorTexture, itemTexture, itemId, maxLiquids, maxSolids, overlays, requiredIngredients);
     }
 
-    public static @Nullable Design fromNetwork(FriendlyByteBuf pBuffer) {
-        ResourceLocation id = pBuffer.readResourceLocation();
-        String displayName = pBuffer.readUtf();
-        ResourceLocation armorTexture = pBuffer.readResourceLocation();
-        ResourceLocation itemTexture = pBuffer.readResourceLocation();
-        ResourceLocation itemId = pBuffer.readResourceLocation();
-        Item baseItem = ForgeRegistries.ITEMS.getValue(itemId);
-        if (baseItem == null || baseItem == Items.AIR) {
-            return null;
-        }
-        int maxLiquids = pBuffer.readVarInt();
-        int maxSolids = pBuffer.readVarInt();
-        List<OverlayConfig> overlays = OverlayConfig.fromNetwork(pBuffer);
-        int ingredientCount = pBuffer.readVarInt();
-        NonNullList<Ingredient> ingredients = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
-        if (ingredientCount != 0) {
-            for (int i = 0; i < ingredientCount; i++) {
-                ingredients.set(i, Ingredient.fromNetwork(pBuffer));
-            }
-        }
-        return new Design(id, displayName, armorTexture, itemTexture, itemId, maxLiquids, maxSolids, overlays, ingredients);
-    }
-
-    public static void toNetwork(FriendlyByteBuf pBuffer, Design pDesign) {
-        pBuffer.writeResourceLocation(pDesign.id());
-        pBuffer.writeUtf(pDesign.displayName());
-        pBuffer.writeResourceLocation(pDesign.armorTexture());
-        pBuffer.writeResourceLocation(pDesign.itemTexture());
-        pBuffer.writeResourceLocation(pDesign.itemId());
-        pBuffer.writeVarInt(pDesign.maxLiquids());
-        pBuffer.writeVarInt(pDesign.maxSolids());
-        OverlayConfig.toNetwork(pBuffer, pDesign.overlays());
-        pBuffer.writeVarInt(pDesign.ingredients().size());
-        for(Ingredient ingredient : pDesign.ingredients()) {
-            ingredient.toNetwork(pBuffer);
-        }
-    }
-
-
     @Override
     public @NotNull String toString() {
         return String.format(
@@ -143,41 +102,6 @@ public record Design(
             }
 
             return new OverlayConfig(type, parts, fadeColors);
-        }
-
-        public static List<OverlayConfig> fromNetwork(FriendlyByteBuf pBuffer) {
-            int count = pBuffer.readVarInt();
-            List<OverlayConfig> overlays = new ArrayList<>();
-            for (int i = 0; i < count; i++) {
-                String type = pBuffer.readUtf();
-                int partCount = pBuffer.readVarInt();
-                List<String> parts = new ArrayList<>(partCount);
-                for (int part = 0; part < partCount; part++) {
-                    parts.add(pBuffer.readUtf());
-                }
-                int fadeColorCount = pBuffer.readVarInt();
-                List<String> fadeColors = new ArrayList<>();
-                for (int color = 0; color < fadeColorCount; color++) {
-                    fadeColors.add(pBuffer.readUtf());
-                }
-                overlays.add(new OverlayConfig(type, parts, fadeColors));
-            }
-            return overlays;
-        }
-
-        public static void toNetwork(FriendlyByteBuf pBuffer, List<OverlayConfig> overlays) {
-            pBuffer.writeVarInt(overlays.size());
-            for(OverlayConfig overlayConfig : overlays) {
-                pBuffer.writeUtf(overlayConfig.type());
-                pBuffer.writeVarInt(overlayConfig.parts().size());
-                for(String part : overlayConfig.parts()) {
-                    pBuffer.writeUtf(part);
-                }
-                pBuffer.writeVarInt(overlayConfig.fadeColors().size());
-                for(String color : overlayConfig.fadeColors()) {
-                    pBuffer.writeUtf(color);
-                }
-            }
         }
     }
 }

@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 import ninja.crinkle.mod.CrinkleMod;
-import ninja.crinkle.mod.network.messages.DesignsUpdateMessage;
 import ninja.crinkle.mod.network.messages.MetabolismUpdateMessage;
 import ninja.crinkle.mod.network.messages.UndergarmentUpdateMessage;
 
@@ -35,11 +34,6 @@ public class CrinkleChannel {
                 .decoder(UndergarmentUpdateMessage::decoder)
                 .encoder(UndergarmentUpdateMessage::encoder)
                 .consumerNetworkThread(UndergarmentUpdateMessage::messageConsumer)
-                .add();
-        INSTANCE.messageBuilder(DesignsUpdateMessage.class, ++id)
-                .decoder(DesignsUpdateMessage::decoder)
-                .encoder(DesignsUpdateMessage::encoder)
-                .consumerNetworkThread(DesignsUpdateMessage::messageConsumer)
                 .add();
     }
 }
