@@ -1,7 +1,6 @@
 package ninja.crinkle.mod.items.custom;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -12,12 +11,12 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import ninja.crinkle.mod.CrinkleMod;
 import ninja.crinkle.mod.client.models.DiaperArmorModel;
 import ninja.crinkle.mod.client.renderers.DiaperArmorRenderer;
-import ninja.crinkle.mod.undergarment.DiaperDesign;
-import ninja.crinkle.mod.undergarment.DiaperDesignRegistry;
+import ninja.crinkle.mod.client.renderers.UndergarmentArmorRenderer;
+import ninja.crinkle.mod.undergarment.Design;
+import ninja.crinkle.mod.undergarment.DesignRegistry;
 import ninja.crinkle.mod.undergarment.Undergarment;
 import ninja.crinkle.mod.util.MathUtil;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -32,7 +31,6 @@ import java.util.function.Consumer;
 
 public class UndergarmentArmorItem extends ArmorItem implements GeoItem {
 
-    private static final String DESIGN_TAG = CrinkleMod.MODID + ".design";
     public static final ResourceLocation DEFAULT_TEXTURE = CrinkleMod.loc("armor/diaper_white");
     public static final DiaperArmorModel SHARED_MODEL = new DiaperArmorModel();
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -41,40 +39,24 @@ public class UndergarmentArmorItem extends ArmorItem implements GeoItem {
         super(pMaterial, ArmorItem.Type.LEGGINGS, pProperties.rarity(Rarity.EPIC).durability(1000));
     }
 
-    public static ResourceLocation getDesignId(@NotNull ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains(DESIGN_TAG)) {
-            return ResourceLocation.parse(tag.getString(DESIGN_TAG));
-        }
-        return DiaperDesignRegistry.PLAIN_ID;
-    }
-
-    public static void setDesignId(@NotNull ItemStack stack, @NotNull ResourceLocation designId) {
-        stack.getOrCreateTag().putString(DESIGN_TAG, designId.toString());
-    }
-
-    @Nullable
-    public static DiaperDesign getDesign(@NotNull ItemStack stack, boolean clientSide) {
-        return DiaperDesignRegistry.getDesign(getDesignId(stack), clientSide).orElse(null);
+    public static @NotNull Design getDesign(@NotNull ItemStack stack) {
+        return Undergarment.of(stack).getDesign();
     }
 
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
-        DiaperDesign design = getDesign(stack, false);
-        if (design != null) {
-            return Component.translatable(design.displayName());
-        }
-        return super.getName(stack);
+        Design design = getDesign(stack);
+        return Component.translatable(design.displayName());
     }
 
     public ResourceLocation getTexture() {
-        return DiaperDesignRegistry.PLAIN_ID;
+        return DesignRegistry.PLAIN_ID;
     }
 
     @Override
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
-            private DiaperArmorRenderer renderer = null;
+            private UndergarmentArmorRenderer renderer = null;
 
             @Override
             public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack,

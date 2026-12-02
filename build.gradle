@@ -165,7 +165,6 @@ dependencies {
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
-    // implementation fg.deobf("mcjty.theoneprobe:theoneprobe:${top_version}") { transitive = false}
     implementation fg.deobf("curse.maven:theoneprobe-245211:6106996")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junit_version}")

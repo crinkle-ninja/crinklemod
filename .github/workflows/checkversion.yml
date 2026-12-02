@@ -1,0 +1,40 @@
+name: Version Check
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+
+      - name: Checkout base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Compare mod_version with base
+        run: |
+          read_version() {
+            sed -n 's/^mod_version[[:space:]]*=[[:space:]]*//p' "$1/gradle.properties" | tr -d '[:space:]'
+          }
+          HEAD_VERSION=$(read_version head)
+          BASE_VERSION=$(read_version base)
+          echo "base: '$BASE_VERSION'  PR: '$HEAD_VERSION'"
+          if [ -z "$HEAD_VERSION" ] || [ -z "$BASE_VERSION" ]; then
+            echo "::error::Could not read mod_version (base='$BASE_VERSION', PR='$HEAD_VERSION')"
+            exit 1
+          fi
+          if [ "$HEAD_VERSION" = "$BASE_VERSION" ]; then
+            echo "::error::mod_version is still $HEAD_VERSION. Bump it before merging."
+            exit 1
+          fi

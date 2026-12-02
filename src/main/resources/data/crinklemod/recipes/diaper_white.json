@@ -1,0 +1,10 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_white",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/white"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

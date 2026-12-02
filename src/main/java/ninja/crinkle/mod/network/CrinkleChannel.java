@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 import ninja.crinkle.mod.CrinkleMod;
-import ninja.crinkle.mod.network.messages.DiaperDesignSyncMessage;
 import ninja.crinkle.mod.network.messages.MetabolismUpdateMessage;
 import ninja.crinkle.mod.network.messages.OpenCrinkleGearMessage;
 import ninja.crinkle.mod.network.messages.UndergarmentUpdateMessage;
@@ -30,17 +29,12 @@ public class CrinkleChannel {
         INSTANCE.messageBuilder(MetabolismUpdateMessage.class, ++id)
                 .decoder(MetabolismUpdateMessage::decoder)
                 .encoder(MetabolismUpdateMessage::encoder)
-                .consumerMainThread(MetabolismUpdateMessage::messageConsumer)
+                .consumerNetworkThread(MetabolismUpdateMessage::messageConsumer)
                 .add();
         INSTANCE.messageBuilder(UndergarmentUpdateMessage.class, ++id)
                 .decoder(UndergarmentUpdateMessage::decoder)
                 .encoder(UndergarmentUpdateMessage::encoder)
-                .consumerMainThread(UndergarmentUpdateMessage::messageConsumer)
-                .add();
-        INSTANCE.messageBuilder(DiaperDesignSyncMessage.class, ++id)
-                .decoder(DiaperDesignSyncMessage::decoder)
-                .encoder(DiaperDesignSyncMessage::encoder)
-                .consumerMainThread(DiaperDesignSyncMessage::messageConsumer)
+                .consumerNetworkThread(UndergarmentUpdateMessage::messageConsumer)
                 .add();
         INSTANCE.messageBuilder(OpenCrinkleGearMessage.class, ++id)
                 .decoder(OpenCrinkleGearMessage::decoder)

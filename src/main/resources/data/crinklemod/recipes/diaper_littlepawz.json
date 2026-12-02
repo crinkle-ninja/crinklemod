@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_littlepawz",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/orange"},
+    {"tag":  "forge:dyes/green"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

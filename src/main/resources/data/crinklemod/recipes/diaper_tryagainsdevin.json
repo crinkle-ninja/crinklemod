@@ -1,0 +1,11 @@
+{
+  "type": "crinklemod:design_serializer",
+  "design": "crinklemod:designs/diaper_tryagainsdevin",
+  "base_item": "crinklemod:diaper",
+  "ingredients": [
+    {"tag":  "forge:dyes/lime"},
+    {"tag":  "forge:dyes/cyan"}
+  ],
+  "category": "equipment",
+  "group": "designs"
+}

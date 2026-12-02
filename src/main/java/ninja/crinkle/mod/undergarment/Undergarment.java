@@ -7,14 +7,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import ninja.crinkle.mod.CrinkleMod;
 import ninja.crinkle.mod.api.ServerUpdater;
 import ninja.crinkle.mod.capabilities.CrinkleGear;
 import ninja.crinkle.mod.capabilities.CrinkleGearProvider;
 import ninja.crinkle.mod.capabilities.IUndergarment;
-import ninja.crinkle.mod.capabilities.UndergarmentImpl;
 import ninja.crinkle.mod.client.textures.Textures;
-import ninja.crinkle.mod.client.textures.generators.DiaperTextureGenerator;
+import ninja.crinkle.mod.client.textures.generators.DesignTextureGenerator;
 import ninja.crinkle.mod.config.UndergarmentConfig;
 import ninja.crinkle.mod.items.custom.UndergarmentArmorItem;
 import ninja.crinkle.mod.network.CrinkleChannel;
@@ -30,7 +28,6 @@ import java.util.function.Function;
 
 public class Undergarment implements ServerUpdater {
     public static final Undergarment EMPTY = new Undergarment(ItemStack.EMPTY);
-    public static final String NBT_KEY = CrinkleMod.MODID + ".undergarment";
     private static final Logger LOGGER = LogUtils.getLogger();
     private final IUndergarment capability;
     private final ItemStack itemStack;
@@ -38,13 +35,7 @@ public class Undergarment implements ServerUpdater {
 
     private Undergarment(@NotNull ItemStack itemStack) {
         this.itemStack = itemStack;
-        if (itemStack.equals(ItemStack.EMPTY)) {
-            this.capability = null;
-        } else {
-            IUndergarment u = new UndergarmentImpl(itemStack);
-            u.deserializeNBT(itemStack.getOrCreateTagElement(NBT_KEY));
-            this.capability = u;
-        }
+        this.capability = itemStack.isEmpty() ? null : IUndergarment.load(itemStack);
     }
 
     public static ItemStack getWornUndergarment(@NotNull Player player) {
@@ -80,12 +71,12 @@ public class Undergarment implements ServerUpdater {
 
     @Contract(value = "_ -> new", pure = true)
     public static @NotNull Undergarment of(ItemStack item) {
-        return item.equals(ItemStack.EMPTY) ? Undergarment.EMPTY : new Undergarment(item);
+        return item.isEmpty() ? Undergarment.EMPTY : new Undergarment(item);
     }
 
     public static @NotNull Undergarment of(ItemStack item, ICapabilityProvider provider) {
-        Undergarment u = item.equals(ItemStack.EMPTY) ? Undergarment.EMPTY : new Undergarment(item);
-        if (provider instanceof Player player) {
+        Undergarment u = item.isEmpty() ? Undergarment.EMPTY : new Undergarment(item);
+        if (provider instanceof Player player && !item.isEmpty()) {
             u.setPlayer(player);
         }
         return u;
@@ -110,27 +101,26 @@ public class Undergarment implements ServerUpdater {
     }
 
     private void saveCapability(Consumer<IUndergarment> setter) {
-        if (capability != null) {
-            setter.accept(capability);
-            capability.save(itemStack);
+        if (capability == null) return;
+        if (capability.isReadOnly()) {
+            LOGGER.debug("ignoring change to read-only undergarment {}", itemStack.getDescriptionId());
+            return;
         }
+        setter.accept(capability);
+        IUndergarment.save(capability, itemStack);
     }
 
-    public Optional<DiaperDesign> getDesign() {
-        return getCapability(IUndergarment::getDesign).orElse(Optional.empty());
+    public Design getDesign() {
+        return getCapability(IUndergarment::getDesign).orElse(DesignRegistry.PLAIN);
     }
 
-    public void setDesign(DiaperDesign design) {
+    public void setDesign(Design design) {
         saveCapability(c -> c.setDesign(design));
     }
 
-
-    public ItemStack getItemStack() {
-        return itemStack;
-    }
-
     public double getLiquidsPercent() {
-        return (double) getLiquids() / (double) getMaxLiquids();
+        int max = getMaxLiquids();
+        return max == 0 ? 0.0 : (double) getLiquids() / max;
     }
 
     public int getLiquids() {
@@ -150,7 +140,8 @@ public class Undergarment implements ServerUpdater {
     }
 
     public double getSolidsPercent() {
-        return (double) getSolids() / (double) getMaxSolids();
+        int max = getMaxSolids();
+        return max == 0 ? 0.0 : (double) getSolids() / max;
     }
 
     public int getSolids() {
@@ -177,15 +168,19 @@ public class Undergarment implements ServerUpdater {
     public void syncServer() {
         if (ClientUtil.isClient()) {
             LOGGER.debug("sending undergarment data");
-            getUndergarment().ifPresent(u -> CrinkleChannel.INSTANCE.sendToServer(new UndergarmentUpdateMessage(u)));
+            getUndergarment().ifPresent(u ->
+                    CrinkleChannel.INSTANCE.sendToServer(new UndergarmentUpdateMessage(u)));
         }
     }
 
     public ResourceLocation texture() {
-        DiaperDesign design = getDesign().orElse(UndergarmentArmorItem.getDesign(getItemStack(), true));
-        ResourceLocation armorTexture = design != null ? design.armorTexture() : UndergarmentArmorItem.DEFAULT_TEXTURE;
-        DiaperTextureGenerator.Data data =
-                new DiaperTextureGenerator.Data(armorTexture.toString(), UndergarmentArmorItem.SHARED_MODEL, this);
-        return Textures.getInstance().getTexture(armorTexture, data);
+        Design design = getDesign();
+        ResourceLocation sourceSprite = design != null ? design.armorTexture() : UndergarmentArmorItem.DEFAULT_TEXTURE;
+        String dynamicName = "generated_armor/" +
+                sourceSprite.getNamespace() + "_" +
+                sourceSprite.getPath().replace('/', '_');
+        DesignTextureGenerator.Data data = new DesignTextureGenerator.Data(dynamicName,
+                UndergarmentArmorItem.SHARED_MODEL, this);
+        return Textures.getInstance().getTexture(sourceSprite, data);
     }
 }
